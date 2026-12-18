@@ -1990,6 +1990,10 @@ const thumbStore = (()=>{
    paintings are kept in original-paintings/ and in Firestore. To add more:
    drop the files in and add the slugs to this list. */
 const PLATES = new Set(["42-the-meaning-of-life", "a-dance-with-the-deep-the-orca-rebellion-of-gibraltar", "a-disappointed-donkey", "a-haunting-encounter-with-a-ghost", "a-marriage-marinated-in-madness", "a-storm-of-fears", "anemoia", "are-you-common", "barbies-bars-beaches", "branded", "breasts-beat-buddhism", "brocade-and-her-ghost-groom", "cadbury-99-flake", "cold-cold-as-your-heart", "cold-grace", "cut-their-balls-off", "deep-love", "descent-into-the-abyss", "desert-mirage-a-tale-of-power-and-pleasure", "drowned-in-the-glow", "duel-of-dual-fate", "dying-to-live", "echoes-from-a-past-life", "embrace-of-the-void", "empathy", "fear", "follyville", "fortunes-reversal", "from-emperor-to-street-sweeper-a-tale-of-karma", "from-fred-to-fabulous-a-tale-of-unforeseen-transformation", "from-prince-to-king", "genius-idiot", "have-your-cake-and-eat-it-too", "he-let-the-age-in", "hemingway-a-symphony-of-words-and-shadows", "hidden-corners", "his-last-joyride", "how-to-conquer-the-world", "how-to-create-a-great-nation", "how-to-have-twins", "in-the-embrace-of-silence-a-thousand-and-one-nights-of-scheherazade", "into-the-blue", "is-desiring-wrong", "life-goes-on", "life-is-not-fair", "lost-bloom", "love-beyond-appearances", "love-hurts", "mad-genius-or-just-genius", "maria-the-fallen-woman", "materialism-in-emerging-countries-is-paid-for-by-the-poor", "mind-over-body", "mirror-to-the-world-reflecting-and-refining-national-identity-through-the-prism-of-tourism", "my-pleasures-in-life-are-none-nun", "navigating-modern-chaos", "no-need", "no-pain-no-gain", "not-all-ends-well", "pain-ting", "paths-untraveled-the-melancholy-of-what-could-have-been", "pet-humans-the-agi-dystopia", "phantom-of-the-jungle", "pointless", "prey-dont-mind", "reflections-in-the-minds-mirror", "reincarnated-as-a-fly", "rewriting-history", "roars-kicks-and-unintended-trips-the-turbulence-of-flight-507", "rudeness", "rule-model", "rumi-in-the-desert", "scheherazades-enchantment-the-original-master-of-the-cliffhanger", "seven-truths-about-life", "shark", "shark-fin-soup-for-400", "singularity-is-already-here-the-hidden-truth", "smile-of-the-tigress", "solitude", "spectral-love-a-songwriter-s-haunting-romance", "steel-and-soul", "story-about-a-souls-evolution", "tailor", "the-art-of-faking-it", "the-auction-of-regrets", "the-cosmic-comedy-of-seeking-answers-in-an-infinite-universe", "the-dancer-is-the-dance", "the-danger-of-optimism", "the-difference-between-thinking-and-thought", "the-fall-of-a-titan", "the-final-stand-a-wild-alliance", "the-fortune-in-stillness", "the-free-genie", "the-game-of-hearts-and-minds", "the-great-mcburger-procreation-scandal", "the-haunted-night-of-jim-corbett", "the-hour-of-the-blue-sky", "the-indignity-of-being-a-cat", "the-journey-beyond-fear-a-tale-of-death-and-transformation", "the-last-companion-on-the-coming-age-of-artificial-intimacy", "the-man-who-could-hear-envy", "the-man-who-dreamt", "the-marlins-redemption", "the-museum-of-forgotten-things", "the-mysterious-disappearance-of-lord-peregrine-goldfeather", "the-noble-facade", "the-ocean-that-dreams", "the-painted-mask-when-beauty-deceives-and-dreams-shatter", "the-paradox-of-thrift", "the-perfection-of-imperfection", "the-phantom-of-the-canals", "the-price-of-ascent", "the-pride-and-fall-of-belmonte", "the-republic-of-thought", "the-restaurant-at-the-end-of-time", "the-rise-and-fall-and-rise-again-of-prince-theodore-and-lady-cassandra", "the-silence-of-knowing", "the-silent-welcome", "the-tale-of-tora-the-tragic-tiger-who-thought-he-was-a-housecat", "the-tale-of-zainab-and-the-glass-butterfly", "the-test-of-testosterone", "the-tigers-triumph-tipu-sultans-rule-over-england", "the-warmth-of-her-own-truth", "the-weight-of-money", "the-weight-of-wings", "till-death-do-us-part", "true-love", "two-paths-two-lives-a-tale-of-fulfillment-over-fortune", "vegetables-the-silent-scream-on-our-plates", "veil-of-steel", "wait-for-me", "wake-not-the-sleeper", "what-beauty-could-not-do", "who-are-you", "why-you-dont-want-to-be-an-immigrant"]);
+/* A thumbnail kept on the device is tied to the painting it came from,
+   so a story that is repainted shows its new cover on the next visit
+   instead of the old one for ever. */
+const thumbKey = p => p.id+":thumb@"+((p.illus && p.illus.at) || "");
 const plateOf = (p, big) => p && PLATES.has(p.slug) ? `assets/plates/${big?"":"thumb/"}${p.slug}.webp` : "";
 async function getThumb(p){
   if(!p) return "";
@@ -1998,12 +2002,12 @@ async function getThumb(p){
   if(!p.hasThumb) return "";
   const k = p.id+":thumb";
   if(mediaCache.has(k)) return mediaCache.get(k);
-  const kept = thumbStore.get(k);
+  const kept = thumbStore.get(thumbKey(p));
   if(kept){ mediaCache.set(k,kept); return kept; }
   if(!LIVE) return "";
   const d = await readDoc(`posts/${p.id}/media/thumb`);
   const v = (d && d.data) || "";
-  if(v){ mediaCache.set(k,v); thumbStore.set(k,v); }
+  if(v){ mediaCache.set(k,v); thumbStore.set(thumbKey(p),v); }
   return v;
 }
 async function getCover(p){
@@ -2054,7 +2058,7 @@ function hydrateThumbs(root=document){
   root.querySelectorAll("img[data-post]:not([data-hyd])").forEach(img=>{
     const p = store.posts.find(x=>x.id===img.dataset.post);
     // already on this device — no reason to make it wait for the observer
-    if(p && (p.thumb || mediaCache.has(p.id+":thumb") || thumbStore.get(p.id+":thumb"))){
+    if(p && (p.thumb || mediaCache.has(p.id+":thumb") || thumbStore.get(thumbKey(p)))){
       fillThumb(img); return;
     }
     if(thumbWatcher) thumbWatcher.observe(img); else fillThumb(img);
@@ -3973,7 +3977,7 @@ async function illOne(p){
 
   // keep what's already on screen honest, without a reload
   mediaCache.set(p.id+":cover", full.url);
-  mediaCache.set(p.id+":thumb", thumb.url); thumbStore.set(p.id+":thumb", thumb.url);
+  mediaCache.set(p.id+":thumb", thumb.url); thumbStore.set(thumbKey({ id:p.id, illus:stamp }), thumb.url);
   Object.assign(p, { thumb:"", hasThumb:true, hasCover:true, illus:stamp });
 }
 
