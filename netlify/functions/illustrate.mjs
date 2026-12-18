@@ -39,8 +39,9 @@ const HOUSE_STYLE =
   "Glowing skin with warm highlights; sparkle on crystal, silver and gold. " +
   "Interiors are lit by sun through tall windows and lamplight together, never " +
   "a single candle in darkness; exteriors are sunlit gardens, terraces, country " +
-  "houses and dappled shade. Even a night scene is lit with warm lamplight and " +
-  "moonlit blues, colourful and readable, never black. " +
+  "houses and dappled shade. Daylight scenes only; never dusk, twilight or a " +
+  "dark interior. Where a story offers no daylight at all, the room is " +
+  "flooded with warm lamplight, colourful and readable, never dim or black. " +
   "Elegant, attractive, expressive people, shown close enough that faces and " +
   "expressions carry the story; cinematic composition with a clear focus. " +
   "Where the story is modern or fantastical, keep this same painterly style.\n" +
@@ -64,9 +65,13 @@ What the paragraph must contain:
     Crowds are welcome; if the story has a room full of people, fill the room.
   · WHERE. The setting in concrete nouns: the architecture, the furniture, the
     landscape, the weather, what is through the window or over the horizon.
-  · THE LIGHT. Warm and generous: name the time of day and where the light
-    comes from. Prefer daylight, golden afternoon sun or bright lamplight; a
-    night scene still glows. Never a lone candle in darkness.
+  · THE LIGHT. Daylight, always: name the time of day and where the sun
+    comes from — morning, midday or golden afternoon, outdoors or through
+    big windows. If the story's most pictorial moment happens at dusk, at
+    night or in a dim interior, do not paint it: choose another moment that
+    matters to the story and takes place in daylight. If the whole story is
+    set at night, set the chosen moment in brightly lit, colourful lamplight
+    and say so. Never dusk, twilight, darkness or a lone candle.
   · THE THINGS. Three or four specific objects from the story that must appear.
 
 Rules:
