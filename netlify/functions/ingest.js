@@ -213,9 +213,25 @@ function parseStory(text, subject){
   }else{
     // No byline. Fall back to the subject, then to the opening line.
     const clean = tidy(String(subject||"").replace(/^\s*(re|fwd)\s*:\s*/i,""));
-    if(clean){ title = clean; body = lines.join("\n"); }
+    const first  = lines.findIndex(l=>tidy(l));
+    const second = first >= 0 ? lines.findIndex((l,i)=>i>first && tidy(l)) : -1;
+
+    /* A series heading above the title, as in December 2026:
+           Wicked Little Tales
+           The Last Train from Biarritz
+           The woman who took the seat opposite…
+       Two short lines that are not sentences, then the prose. The second
+       is the title; the first is the series and is dropped. Checked
+       before the subject, which may well be empty or just the series. */
+    const heading = l => { const t = tidy(l);
+      return t && t.length <= 80 && t.split(" ").length <= 12 && !/[.,;:]$/.test(t); };
+    if(second >= 0 && heading(lines[first]) && heading(lines[second]) &&
+       !/[?!]$/.test(tidy(lines[first]))){
+      title = tidy(lines[second]);
+      body  = lines.slice(second+1).join("\n");
+    }
+    else if(clean){ title = clean; body = lines.join("\n"); }
     else{
-      const first = lines.findIndex(l=>tidy(l));
       title = first >= 0 ? tidy(lines[first]) : "Untitled";
       body  = first >= 0 ? lines.slice(first+1).join("\n") : "";
     }
@@ -242,6 +258,8 @@ const TRAILER = [
   /confidential and intended solely for/i,       //          "
   /^this (message|communication) (contains|is)\b/i,
   /^sent from my\b/i,                            // mobile footer
+  /\bmore stories at\b/i,                        // "Lord Byron — more stories at…"
+  /^(by\s+)?lord byron\b.{0,60}badmaddangerous/i, // his sign-off with the site
   /^(unsubscribe|to unsubscribe)\b/i,
   /^-{2,}\s*$/                                    // "--" signature rule
 ];
